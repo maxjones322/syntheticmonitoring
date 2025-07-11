@@ -1,0 +1,173 @@
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+ 
+const screenshot_dir = "lookfantastic_screenshots"; // <-- must match config and dashboard
+if (!fs.existsSync(screenshot_dir)) fs.mkdirSync(screenshot_dir, { recursive: true });
+fs.writeFileSync(path.join(screenshot_dir, ".running"), "");
+ 
+const screenshots = [];
+const step_times = [];
+const start_time = new Date();
+const error_steps = [];
+ 
+function elapsed(now) {
+  return (now - start_time) / 1000;
+}
+ 
+async function takeScreenshot(page, step, error_msg = null) {
+  const now = new Date();
+  const elapsedSec = elapsed(now);
+  const imgName = `${step}.png`;
+  const imgPath = path.join(screenshot_dir, imgName);
+  await page.screenshot({ path: imgPath, fullPage: true });
+  screenshots.push([imgName, now.toISOString().replace('T', ' ').slice(0, 19), elapsedSec, error_msg]);
+  step_times.push([step, now, elapsedSec]);
+  if (error_msg) error_steps.push([step, error_msg]);
+}
+ 
+(async () => {
+  let browser, context, page;
+  try {
+    browser = await chromium.launch({ headless: !process.env.MANUAL_RUN, args: ["--window-size=1920,1080"] });
+    context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+    page = await context.newPage();
+ 
+    // Step 1: Load product page and handle cookie banner
+    await page.goto("https://www.lookfantastic.com/p/living-proof-style-lab-flex-hair-spray-246ml/11907788/", { timeout: 90000 });
+    await page.waitForSelector("body", { timeout: 90000 });
+    await takeScreenshot(page, "01_product_page");
+ 
+    try {
+      await page.click("#onetrust-accept-btn-handler", { timeout: 15000 });
+      await page.waitForSelector("#onetrust-accept-btn-handler", { state: "detached", timeout: 5000 });
+    } catch {}
+    await takeScreenshot(page, "02_cookie_banner");
+ 
+    // Wait for Add to Basket button
+    await page.waitForSelector("#add-to-basket", { timeout: 60000 });
+    const addBtn = await page.$("#add-to-basket");
+    if (addBtn) {
+      // Wait until enabled
+      await page.waitForFunction(el => !el.disabled, addBtn, { timeout: 30000 });
+    }
+    await takeScreenshot(page, "03_add_to_basket_ready");
+ 
+    // Step 2: Click Add To Basket and handle navigation/modal
+    try {
+      await page.click("#add-to-basket", { timeout: 10000 });
+    } catch (e) {
+      await takeScreenshot(page, "04_add_to_basket_clicked", `Error: ${e}`);
+      throw e;
+    }
+    await page.waitForTimeout(2000);
+    await takeScreenshot(page, "04_add_to_basket_clicked");
+ 
+    // Try modal, else fallback to URL change
+    try {
+      await page.click("#view-basket-btn", { timeout: 15000 });
+      await page.waitForURL(/\/basket\//, { timeout: 60000 });
+    } catch {
+      await page.waitForURL(/\/basket\//, { timeout: 60000 });
+    }
+    await takeScreenshot(page, "05_basket_page");
+ 
+    // Step 3: Handle Email Signup Modal and Verify Basket Page Content
+    try {
+      await page.click("#close-email-modal", { timeout: 15000 });
+      await page.waitForSelector("#close-email-modal", { state: "detached", timeout: 10000 });
+      await page.waitForTimeout(1000);
+    } catch {}
+    await takeScreenshot(page, "06_email_modal_handled");
+ 
+    // Wait for checkout button on basket page
+    await page.waitForSelector('button[data-e2e="basket_checkout-button"]', { timeout: 30000 });
+    await takeScreenshot(page, "07_checkout_button_visible");
+ 
+    // Step 4: Click Checkout
+    try {
+      await page.click('button[data-e2e="basket_checkout-button"]', { timeout: 10000 });
+    } catch (e) {
+      await takeScreenshot(page, "08_checkout_clicked", `Error: ${e}`);
+      throw e;
+    }
+    await page.waitForTimeout(2000);
+    await takeScreenshot(page, "08_checkout_clicked");
+ 
+    // Step 5: Handle Checkout Confirmation Modal
+    try {
+      await page.click('button[data-e2e="basket_continue-to-checkout"]', { timeout: 30000 });
+      await page.waitForSelector("body", { timeout: 60000 });
+    } catch (e) {
+      await takeScreenshot(page, "09_continue_to_checkout_error", `Error: ${e}`);
+      throw e;
+    }
+    await takeScreenshot(page, "09_continue_to_checkout");
+ 
+    // Step 6: Enter Guest Email for Checkout
+    try {
+      await page.waitForSelector("#guest-checkout-email", { timeout: 60000 });
+      await page.fill("#guest-checkout-email", "globaloperationscentre@thehutgroup.com");
+      await page.press("#guest-checkout-email", "Tab");
+      await page.waitForTimeout(1000);
+    } catch (e) {
+      await takeScreenshot(page, "10_guest_email_error", `Error: ${e}`);
+      throw e;
+    }
+    await takeScreenshot(page, "10_guest_email_entered");
+ 
+    // Step 7: Select "No" to Marketing Consent
+    try {
+      try {
+        await page.click('label[for="I_DO_NOT_CONSENT_TO_RECEIVING_MARKETING_MATERIAL"]', { timeout: 5000 });
+      } catch {}
+      await page.waitForSelector("#I_DO_NOT_CONSENT_TO_RECEIVING_MARKETING_MATERIAL", { timeout: 30000 });
+      const radio = await page.$("#I_DO_NOT_CONSENT_TO_RECEIVING_MARKETING_MATERIAL");
+      if (radio) {
+        const checked = await radio.isChecked();
+        if (!checked) await radio.click();
+      }
+    } catch (e) {
+      await takeScreenshot(page, "11_marketing_no_error", `Error: ${e}`);
+      throw e;
+    }
+    await takeScreenshot(page, "11_marketing_no_selected");
+ 
+    // Step 8: Click Continue as Guest
+    try {
+      await page.click('button[data-e2e="guest_checkout_form_button"]', { timeout: 30000 });
+      await page.waitForSelector("body", { timeout: 60000 });
+    } catch (e) {
+      await takeScreenshot(page, "12_continue_as_guest_error", `Error: ${e}`);
+      throw e;
+    }
+    await takeScreenshot(page, "12_continue_as_guest");
+ 
+    await page.waitForTimeout(5000);
+    await takeScreenshot(page, "13_final");
+ 
+  } catch (e) {
+    console.error("Error:", e);
+  } finally {
+    if (browser) await browser.close();
+    try { fs.unlinkSync(path.join(screenshot_dir, ".running")); } catch {}
+    let total_time = step_times.length > 1
+      ? step_times[step_times.length - 1][2] - step_times[0][2]
+      : (step_times[0]?.[2] || 0);
+    const summary = {
+      check_name: "Lookfantastic", // <-- must match config
+      screenshot_dir,
+      total_time,
+      error_steps,
+      steps: screenshots.map(([img, timestamp, elapsed, error_msg], idx) => ({
+        step: idx + 1,
+        title: path.basename(img).replace('_', ' ').replace('.png', '').replace(/\b\w/g, c => c.toUpperCase()),
+        img,
+        timestamp,
+        elapsed,
+        error_msg
+      }))
+    };
+    fs.writeFileSync(path.join(screenshot_dir, "summary.json"), JSON.stringify(summary, null, 2)); // <-- must be lookfantastic_screenshots/summary.json
+  }
+})();
