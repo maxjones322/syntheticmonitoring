@@ -16,6 +16,8 @@ import {
   type SiteWithLatestRun,
   type JourneyEvent
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
   // Sites
@@ -343,4 +345,157 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Database Storage Implementation
+export class DatabaseStorage implements IStorage {
+  async getSites(): Promise<Site[]> {
+    return await db.select().from(sites).orderBy(sites.name);
+  }
+
+  async getSitesWithLatestRuns(): Promise<SiteWithLatestRun[]> {
+    // Get all sites
+    const allSites = await db.select().from(sites).orderBy(sites.name);
+    
+    // Get latest run for each site with steps
+    const sitesWithRuns = await Promise.all(
+      allSites.map(async (site) => {
+        const latestRuns = await db
+          .select()
+          .from(journeyRuns)
+          .where(eq(journeyRuns.siteId, site.id))
+          .orderBy(desc(journeyRuns.startedAt))
+          .limit(1);
+
+        if (latestRuns.length === 0) {
+          return site as SiteWithLatestRun;
+        }
+
+        const latestRun = latestRuns[0];
+        const steps = await db
+          .select()
+          .from(journeySteps)
+          .where(eq(journeySteps.runId, latestRun.id))
+          .orderBy(journeySteps.id);
+
+        return {
+          ...site,
+          latestRun: {
+            ...latestRun,
+            steps
+          }
+        } as SiteWithLatestRun;
+      })
+    );
+
+    return sitesWithRuns;
+  }
+
+  async getSiteById(id: number): Promise<Site | undefined> {
+    const result = await db.select().from(sites).where(eq(sites.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createSite(insertSite: InsertSite): Promise<Site> {
+    const result = await db.insert(sites).values(insertSite).returning();
+    return result[0];
+  }
+
+  async getJourneyStages(): Promise<JourneyStage[]> {
+    return await db.select().from(journeyStages).orderBy(journeyStages.order);
+  }
+
+  async getJourneyRuns(siteId?: number, limit = 50): Promise<JourneyRun[]> {
+    if (siteId) {
+      return await db
+        .select()
+        .from(journeyRuns)
+        .where(eq(journeyRuns.siteId, siteId))
+        .orderBy(desc(journeyRuns.startedAt))
+        .limit(limit);
+    }
+    
+    return await db
+      .select()
+      .from(journeyRuns)
+      .orderBy(desc(journeyRuns.startedAt))
+      .limit(limit);
+  }
+
+  async getJourneyRunById(id: number): Promise<JourneyRun | undefined> {
+    const result = await db.select().from(journeyRuns).where(eq(journeyRuns.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createJourneyRun(insertRun: InsertJourneyRun): Promise<JourneyRun> {
+    const result = await db.insert(journeyRuns).values(insertRun).returning();
+    return result[0];
+  }
+
+  async getJourneyStepsByRunId(runId: number): Promise<JourneyStep[]> {
+    return await db
+      .select()
+      .from(journeySteps)
+      .where(eq(journeySteps.runId, runId))
+      .orderBy(journeySteps.id);
+  }
+
+  async createJourneyStep(insertStep: InsertJourneyStep): Promise<JourneyStep> {
+    const result = await db.insert(journeySteps).values(insertStep).returning();
+    return result[0];
+  }
+
+  async getDashboardMetrics(): Promise<DashboardMetrics | undefined> {
+    const result = await db.select().from(dashboardMetrics).limit(1);
+    return result[0];
+  }
+
+  async updateDashboardMetrics(insertMetrics: InsertDashboardMetrics): Promise<DashboardMetrics> {
+    // Try to update existing metrics first
+    const existing = await this.getDashboardMetrics();
+    
+    if (existing) {
+      const result = await db
+        .update(dashboardMetrics)
+        .set(insertMetrics)
+        .where(eq(dashboardMetrics.id, existing.id))
+        .returning();
+      return result[0];
+    } else {
+      const result = await db.insert(dashboardMetrics).values(insertMetrics).returning();
+      return result[0];
+    }
+  }
+
+  async getJourneyEvents(limit = 20): Promise<JourneyEvent[]> {
+    // Get recent journey runs with site information
+    const recentRuns = await db
+      .select({
+        runId: journeyRuns.id,
+        siteName: sites.name,
+        siteSlug: sites.slug,
+        status: journeyRuns.status,
+        createdAt: journeyRuns.startedAt
+      })
+      .from(journeyRuns)
+      .innerJoin(sites, eq(journeyRuns.siteId, sites.id))
+      .orderBy(desc(journeyRuns.startedAt))
+      .limit(limit);
+
+    // Transform to JourneyEvent format
+    return recentRuns.map((run, index) => ({
+      id: run.runId.toString(),
+      siteName: run.siteName,
+      siteSlug: run.siteSlug,
+      status: run.status as 'success' | 'failed' | 'warning',
+      title: `Journey ${run.status}`,
+      description: `${run.siteName} journey completed with ${run.status} status`,
+      timestamp: run.createdAt,
+      stages: [
+        { name: "Homepage", status: run.status as 'success' | 'failed' | 'warning' | 'skipped' },
+        { name: "Product", status: run.status as 'success' | 'failed' | 'warning' | 'skipped' },
+        { name: "Checkout", status: run.status as 'success' | 'failed' | 'warning' | 'skipped' }
+      ]
+    }));
+  }
+}
+
+export const storage = new DatabaseStorage();

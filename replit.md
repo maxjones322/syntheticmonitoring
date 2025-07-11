@@ -8,6 +8,28 @@ This is a full-stack web application that provides real-time monitoring of e-com
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (January 11, 2025)
+
+### Database Integration Completed
+- Added PostgreSQL database with Neon serverless integration
+- Implemented DatabaseStorage class replacing in-memory storage
+- Created comprehensive database schema with proper relations
+- Seeded database with 8 THG sites and realistic journey run data
+- All API endpoints now use persistent database storage
+
+### Journey History Timeline
+- Created interactive 24-hour timeline with colored dots for each site
+- Green dots show successful runs with speed on hover
+- Orange dots show warning/slow runs with duration details
+- Red dots show failed runs with error messages
+- Proper navigation between Dashboard and Journey History tabs
+
+### Circular Journey Progress
+- Replaced linear progress bars with connected circular indicators
+- Visual journey flow with connecting lines between stages
+- Active stage highlighting with blue ring animation
+- Color-coded status for each stage (green/orange/red)
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -24,9 +46,11 @@ Preferred communication style: Simple, everyday language.
 - **Storage**: In-memory storage implementation with interface for future database integration
 
 ### Data Storage Solutions
-- **Database**: Configured for PostgreSQL using Neon Database serverless
+- **Database**: PostgreSQL with Neon Database serverless integration (ACTIVE)
 - **ORM**: Drizzle ORM with schema-first approach and automatic migrations
 - **Schema**: Comprehensive data model including sites, journey runs, steps, stages, and metrics
+- **Storage Implementation**: DatabaseStorage class replacing MemStorage for persistent data
+- **Seeded Data**: 8 THG ecommerce sites with 30+ sample journey runs over 24 hours
 - **Sessions**: PostgreSQL session store for user sessions
 
 ## Key Components
