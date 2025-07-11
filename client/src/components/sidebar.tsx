@@ -2,6 +2,7 @@ import { BarChart3, History, AlertTriangle, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
+import { useLocation } from "wouter";
 
 interface SidebarProps {
   selectedSite: string | null;
@@ -9,15 +10,16 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ selectedSite, onSiteFilter }: SidebarProps) {
+  const [location, setLocation] = useLocation();
   const [showAllSites, setShowAllSites] = useState(true);
   const [showFailedOnly, setShowFailedOnly] = useState(false);
   const [showWarningOnly, setShowWarningOnly] = useState(false);
 
   const navigationItems = [
-    { icon: BarChart3, label: "Dashboard", active: true },
-    { icon: History, label: "Journey History", active: false },
-    { icon: AlertTriangle, label: "Incidents", active: false },
-    { icon: Settings, label: "Settings", active: false },
+    { icon: BarChart3, label: "Dashboard", path: "/", active: location === "/" },
+    { icon: History, label: "Journey History", path: "/journey-history", active: location === "/journey-history" },
+    { icon: AlertTriangle, label: "Incidents", path: "/incidents", active: false },
+    { icon: Settings, label: "Settings", path: "/settings", active: false },
   ];
 
   const handleFilterChange = (filterType: string, checked: boolean) => {
@@ -57,6 +59,7 @@ export default function Sidebar({ selectedSite, onSiteFilter }: SidebarProps) {
             <Button
               key={item.label}
               variant="ghost"
+              onClick={() => item.path && setLocation(item.path)}
               className={`w-full justify-start ${
                 item.active 
                   ? 'bg-thg-blue text-white hover:bg-thg-blue/90' 

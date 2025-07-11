@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import DashboardHeader from "@/components/dashboard-header";
-import Sidebar from "@/components/sidebar";
+import Layout from "@/components/layout";
 import MetricsCards from "@/components/metrics-cards";
 import SiteCard from "@/components/site-card";
 import JourneyTimeline from "@/components/journey-timeline";
@@ -58,24 +57,17 @@ export default function Dashboard() {
   ) || [];
 
   return (
-    <div className="min-h-screen bg-thg-darker text-slate-100">
-      <DashboardHeader 
-        metrics={metrics}
-        onExportReport={() => window.open('/api/export/report', '_blank')}
-      />
-      
-      <div className="flex min-h-screen bg-thg-darker">
-        <Sidebar 
-          selectedSite={selectedSite}
-          onSiteFilter={setSelectedSite}
-        />
+    <Layout 
+      selectedSite={selectedSite}
+      onSiteFilter={setSelectedSite}
+      showSiteFilter={true}
+    >
+      <div className="p-6">
+        {/* Key Metrics */}
+        <MetricsCards metrics={metrics} isLoading={metricsLoading} />
 
-        <main className="flex-1 p-6">
-          {/* Key Metrics */}
-          <MetricsCards metrics={metrics} isLoading={metricsLoading} />
-
-          {/* Site Status Cards */}
-          <div className="mb-8">
+        {/* Site Status Cards */}
+        <div className="mb-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-white">Site Status Overview</h2>
               <div className="flex items-center space-x-3">
@@ -137,16 +129,15 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-          </div>
+        </div>
 
-          {/* Journey Timeline & Performance Breakdown */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <JourneyTimeline selectedSite={selectedSite} />
-            <PerformanceBreakdown />
-          </div>
-        </main>
+        {/* Journey Timeline & Performance Breakdown */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <JourneyTimeline selectedSite={selectedSite} />
+          <PerformanceBreakdown />
+        </div>
       </div>
-
+      
       <ScreenshotModal
         isOpen={screenshotModal.isOpen}
         siteName={screenshotModal.siteName}
@@ -154,6 +145,6 @@ export default function Dashboard() {
         timestamp={screenshotModal.timestamp}
         onClose={closeScreenshotModal}
       />
-    </div>
+    </Layout>
   );
 }
