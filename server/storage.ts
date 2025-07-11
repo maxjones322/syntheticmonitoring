@@ -133,7 +133,7 @@ export class MemStorage implements IStorage {
         status = 'failed';
         failedStage = 'add-to-basket';
         errorMessage = 'Timeout error at Add to Basket stage';
-        totalDuration = undefined;
+        totalDuration = 0;
       }
       
       // Make Dermstore slow/warning
@@ -148,9 +148,9 @@ export class MemStorage implements IStorage {
         status,
         totalDuration,
         startedAt: runTime,
-        completedAt: status === 'failed' ? undefined : new Date(runTime.getTime() + (totalDuration || 15) * 1000),
-        failedStage,
-        errorMessage,
+        completedAt: status === 'failed' ? null : new Date(runTime.getTime() + (totalDuration || 15) * 1000),
+        failedStage: failedStage || null,
+        errorMessage: errorMessage || null,
         screenshotPath: status === 'success' ? `/screenshots/${site.slug}/checkout-success.png` : 
                        status === 'failed' ? `/screenshots/${site.slug}/${failedStage}-error.png` :
                        `/screenshots/${site.slug}/checkout-slow.png`
@@ -183,11 +183,11 @@ export class MemStorage implements IStorage {
           stageSlug: stage.slug,
           stageName: stage.name,
           status: stepStatus,
-          duration: stepStatus === 'skipped' ? undefined : stepDuration,
+          duration: stepStatus === 'skipped' ? null : stepDuration,
           startedAt: stepStartTime,
-          completedAt: stepStatus === 'skipped' ? undefined : new Date(stepStartTime.getTime() + stepDuration * 1000),
-          screenshotPath: stepStatus !== 'skipped' ? `/screenshots/${site.slug}/${stage.slug}.png` : undefined,
-          errorMessage: stepError
+          completedAt: stepStatus === 'skipped' ? null : new Date(stepStartTime.getTime() + (stepDuration || 0) * 1000),
+          screenshotPath: stepStatus !== 'skipped' ? `/screenshots/${site.slug}/${stage.slug}.png` : null,
+          errorMessage: stepError || null
         };
 
         this.journeySteps.set(step.id, step);
@@ -232,7 +232,7 @@ export class MemStorage implements IStorage {
 
   async createSite(insertSite: InsertSite): Promise<Site> {
     const id = this.currentSiteId++;
-    const site: Site = { ...insertSite, id };
+    const site: Site = { ...insertSite, id, isActive: insertSite.isActive ?? true };
     this.sites.set(id, site);
     return site;
   }
@@ -255,7 +255,15 @@ export class MemStorage implements IStorage {
 
   async createJourneyRun(insertRun: InsertJourneyRun): Promise<JourneyRun> {
     const id = this.currentRunId++;
-    const run: JourneyRun = { ...insertRun, id };
+    const run: JourneyRun = { 
+      ...insertRun, 
+      id,
+      totalDuration: insertRun.totalDuration ?? null,
+      completedAt: insertRun.completedAt ?? null,
+      failedStage: insertRun.failedStage ?? null,
+      errorMessage: insertRun.errorMessage ?? null,
+      screenshotPath: insertRun.screenshotPath ?? null
+    };
     this.journeyRuns.set(id, run);
     return run;
   }
@@ -267,7 +275,14 @@ export class MemStorage implements IStorage {
 
   async createJourneyStep(insertStep: InsertJourneyStep): Promise<JourneyStep> {
     const id = this.currentStepId++;
-    const step: JourneyStep = { ...insertStep, id };
+    const step: JourneyStep = { 
+      ...insertStep, 
+      id,
+      duration: insertStep.duration ?? null,
+      completedAt: insertStep.completedAt ?? null,
+      screenshotPath: insertStep.screenshotPath ?? null,
+      errorMessage: insertStep.errorMessage ?? null
+    };
     this.journeySteps.set(id, step);
     return step;
   }
@@ -313,13 +328,13 @@ export class MemStorage implements IStorage {
         id: run.id.toString(),
         siteName: site.name,
         siteSlug: site.slug,
-        status: run.status,
+        status: run.status as 'success' | 'failed' | 'warning',
         title,
         description,
         timestamp: run.startedAt,
         stages: steps.map(step => ({
           name: step.stageName,
-          status: step.status
+          status: step.status as 'success' | 'failed' | 'warning' | 'skipped'
         }))
       });
     }

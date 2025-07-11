@@ -3,12 +3,12 @@ import { Progress } from "@/components/ui/progress";
 
 export default function PerformanceBreakdown() {
   const stagePerformance = [
-    { name: "Homepage Load", avgTime: "2.1s", performance: 85, color: "bg-emerald-500" },
-    { name: "Product Page", avgTime: "1.8s", performance: 92, color: "bg-emerald-500" },
-    { name: "Add to Basket", avgTime: "3.2s", performance: 70, color: "bg-amber-500" },
-    { name: "View Basket", avgTime: "1.5s", performance: 95, color: "bg-emerald-500" },
-    { name: "Guest Checkout", avgTime: "2.8s", performance: 88, color: "bg-emerald-500" },
-    { name: "Checkout Complete", avgTime: "4.1s", performance: 65, color: "bg-amber-500" },
+    { name: "Homepage Load", slug: "homepage-load", avgTime: "2.1s", performance: 85, color: "bg-emerald-500" },
+    { name: "Product Page", slug: "product-page", avgTime: "1.8s", performance: 92, color: "bg-emerald-500" },
+    { name: "Add to Basket", slug: "add-to-basket", avgTime: "3.2s", performance: 70, color: "bg-amber-500" },
+    { name: "View Basket", slug: "view-basket", avgTime: "1.5s", performance: 95, color: "bg-emerald-500" },
+    { name: "Guest Checkout", slug: "guest-checkout", avgTime: "2.8s", performance: 88, color: "bg-emerald-500" },
+    { name: "Checkout Complete", slug: "checkout-complete", avgTime: "4.1s", performance: 65, color: "bg-amber-500" },
   ];
 
   const successRates = [

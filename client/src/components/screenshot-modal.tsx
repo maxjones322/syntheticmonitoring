@@ -40,17 +40,29 @@ export default function ScreenshotModal({
         </DialogHeader>
         
         <div className="py-6">
-          {/* Placeholder for screenshot - in production this would display the actual screenshot */}
-          <div className="bg-slate-800 rounded-xl h-96 flex items-center justify-center">
-            <div className="text-center">
-              <Image className="h-16 w-16 text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-400 text-lg mb-2">Screenshot: {siteName}</p>
-              <p className="text-slate-500 text-sm">
-                {screenshot ? `Path: ${screenshot}` : 'Screenshot would be displayed here from OpenStack API'}
-              </p>
-              <p className="text-slate-600 text-xs mt-2">
-                In production, this would show the actual screenshot from the journey monitoring system
-              </p>
+          {/* Placeholder for screenshot */}
+          <div className="bg-slate-800 rounded-xl h-96 flex items-center justify-center border-2 border-dashed border-slate-600">
+            <div className="text-center p-8">
+              <Image className="h-20 w-20 text-slate-500 mx-auto mb-4" />
+              <div className="space-y-2">
+                <p className="text-slate-300 text-xl font-medium">Screenshot Placeholder</p>
+                <p className="text-slate-400 text-lg">{siteName}</p>
+                <div className="mt-4 p-3 bg-slate-700 rounded-lg">
+                  <p className="text-slate-300 text-sm font-medium mb-1">Journey Stage Screenshot:</p>
+                  <p className="text-slate-400 text-sm">
+                    {screenshot?.includes('checkout-success') ? 'Successful checkout completion page' :
+                     screenshot?.includes('error') ? 'Error page at failed journey stage' :
+                     screenshot?.includes('product-page') ? 'Product page with add to basket button' :
+                     screenshot?.includes('view-basket') ? 'Shopping basket with items' :
+                     screenshot?.includes('guest-checkout') ? 'Guest checkout form page' :
+                     screenshot?.includes('homepage') ? 'Website homepage loading' :
+                     'Journey monitoring screenshot'}
+                  </p>
+                </div>
+                <p className="text-slate-500 text-xs mt-4">
+                  Real screenshots from Playwright automation would appear here
+                </p>
+              </div>
             </div>
           </div>
         </div>

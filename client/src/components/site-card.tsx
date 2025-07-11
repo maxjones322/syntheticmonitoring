@@ -1,8 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { ExternalLink } from "lucide-react";
+import JourneyProgress from "@/components/journey-progress";
 import type { SiteWithLatestRun } from "@shared/schema";
 
 interface SiteCardProps {
@@ -50,19 +50,6 @@ export default function SiteCard({ site, viewMode, onViewScreenshot }: SiteCardP
   };
 
   const statusConfig = getStatusConfig(site.latestRun?.status);
-  
-  const getProgressValue = () => {
-    if (!site.latestRun) return 0;
-    if (site.latestRun.status === 'success') return 100;
-    if (site.latestRun.status === 'warning') return 90;
-    
-    // For failed runs, calculate progress based on completed steps
-    const totalSteps = 6; // 6 journey stages
-    const completedSteps = site.latestRun.steps?.filter(step => 
-      step.status === 'success' || step.status === 'warning'
-    ).length || 0;
-    return (completedSteps / totalSteps) * 100;
-  };
 
   const getJourneyStatus = () => {
     if (!site.latestRun) return 'No data';
@@ -117,24 +104,7 @@ export default function SiteCard({ site, viewMode, onViewScreenshot }: SiteCardP
     );
   };
 
-  const stageLabels = ['Homepage', 'Product', 'Basket', 'Checkout'];
-  const getStageStatuses = () => {
-    if (!site.latestRun?.steps) return stageLabels.map(() => 'text-slate-500');
-    
-    return stageLabels.map((_, index) => {
-      const step = site.latestRun!.steps[index];
-      if (!step) return 'text-slate-500';
-      
-      switch (step.status) {
-        case 'success': return 'text-emerald-500';
-        case 'failed': return 'text-red-500';
-        case 'warning': return 'text-amber-500';
-        default: return 'text-slate-500';
-      }
-    });
-  };
 
-  const stageStatuses = getStageStatuses();
 
   if (viewMode === 'list') {
     return (
@@ -217,20 +187,15 @@ export default function SiteCard({ site, viewMode, onViewScreenshot }: SiteCardP
         
         {/* Journey Progress */}
         <div className="mb-4">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-3">
             <span className="text-sm text-slate-400">Journey Progress</span>
             <span className={`text-sm ${statusConfig.color}`}>{getJourneyStatus()}</span>
           </div>
-          <Progress 
-            value={getProgressValue()} 
-            className="w-full h-2 bg-slate-800"
-            indicatorClassName={statusConfig.progressColor}
+          <JourneyProgress 
+            steps={site.latestRun?.steps} 
+            status={site.latestRun?.status}
+            size="sm"
           />
-          <div className="flex justify-between text-xs mt-1">
-            {stageLabels.map((label, index) => (
-              <span key={label} className={stageStatuses[index]}>{label}</span>
-            ))}
-          </div>
         </div>
         
         {/* Metrics */}
