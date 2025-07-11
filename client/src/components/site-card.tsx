@@ -34,9 +34,17 @@ export default function SiteCard({ site, viewMode, onViewScreenshot }: SiteCardP
         return {
           text: 'Warning',
           color: 'text-amber-500',
-          dotColor: 'bg-amber-500 animate-pulse',
+          dotColor: 'bg-amber-500',
           borderColor: 'border-amber-500/50',
           progressColor: 'bg-amber-500'
+        };
+      case 'running':
+        return {
+          text: 'Running',
+          color: 'text-blue-500',
+          dotColor: 'bg-blue-500',
+          borderColor: 'border-blue-500/50',
+          progressColor: 'bg-blue-500'
         };
       default:
         return {
@@ -55,6 +63,7 @@ export default function SiteCard({ site, viewMode, onViewScreenshot }: SiteCardP
     if (!site.latestRun) return 'No data';
     if (site.latestRun.status === 'success') return 'Completed';
     if (site.latestRun.status === 'warning') return 'Slow at Checkout';
+    if (site.latestRun.status === 'running') return 'Running';
     if (site.latestRun.failedStage) {
       const stageName = site.latestRun.failedStage.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
       return `Failed at ${stageName}`;

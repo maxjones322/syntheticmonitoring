@@ -1,4 +1,4 @@
-import { Check, X, AlertTriangle, Clock } from "lucide-react";
+import { Check, X, AlertTriangle, Clock, Play } from "lucide-react";
 import type { JourneyStep } from "@shared/schema";
 
 interface JourneyProgressProps {
@@ -33,16 +33,14 @@ export default function JourneyProgress({ steps = [], status, size = 'md' }: Jou
         return <AlertTriangle className="w-full h-full text-white" />;
       case 'skipped':
         return <X className="w-full h-full text-slate-500" />;
+      case 'running':
+        return <Play className="w-full h-full text-white" />;
       default:
         return <Clock className="w-full h-full text-slate-400" />;
     }
   };
 
   const getStatusColor = (stepStatus: string, isActive: boolean = false) => {
-    if (isActive && stepStatus === 'pending') {
-      return 'bg-blue-500 animate-pulse';
-    }
-    
     switch (stepStatus) {
       case 'success':
         return 'bg-emerald-500';
@@ -52,6 +50,8 @@ export default function JourneyProgress({ steps = [], status, size = 'md' }: Jou
         return 'bg-amber-500';
       case 'skipped':
         return 'bg-slate-600';
+      case 'running':
+        return 'bg-blue-500';
       default:
         return 'bg-slate-700';
     }
@@ -114,7 +114,6 @@ export default function JourneyProgress({ steps = [], status, size = 'md' }: Jou
                   flex-shrink-0
                   transition-all 
                   duration-300
-                  ${isActive ? 'ring-2 ring-blue-400 ring-offset-2 ring-offset-slate-900' : ''}
                 `}
               >
                 <div className={config.icon}>
@@ -154,10 +153,10 @@ export default function JourneyProgress({ steps = [], status, size = 'md' }: Jou
                     ${config.text} 
                     transition-colors 
                     duration-300
-                    ${isActive ? 'text-blue-400 font-medium' : 
-                      stepStatus === 'success' ? 'text-emerald-500' :
+                    ${stepStatus === 'success' ? 'text-emerald-500' :
                       stepStatus === 'failed' ? 'text-red-500' :
                       stepStatus === 'warning' ? 'text-amber-500' :
+                      stepStatus === 'running' ? 'text-blue-400' :
                       'text-slate-500'}
                   `}
                 >
