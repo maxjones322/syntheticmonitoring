@@ -113,19 +113,7 @@
   background: hsl(210, 40%, 98%);
 }
 
-/* Animation for status indicators */
-@keyframes pulse-slow {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
+/* Animation for status indicators - removed pulse animations */
 
 /* Loading skeleton animations */
 @keyframes shimmer {

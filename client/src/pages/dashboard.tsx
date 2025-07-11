@@ -104,7 +104,7 @@ export default function Dashboard() {
             {sitesLoading ? (
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
                 {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="bg-slate-900 rounded-xl border border-slate-700 overflow-hidden animate-pulse">
+                  <div key={i} className="bg-slate-900 rounded-xl border border-slate-700 overflow-hidden">
                     <div className="p-6">
                       <div className="h-6 bg-slate-700 rounded mb-4"></div>
                       <div className="h-4 bg-slate-700 rounded mb-2"></div>

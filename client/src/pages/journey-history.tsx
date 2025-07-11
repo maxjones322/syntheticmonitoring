@@ -118,7 +118,7 @@ export default function JourneyHistory() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-thg-darker text-slate-100 p-6">
-        <div className="animate-pulse">
+        <div>
           <div className="h-8 bg-slate-700 rounded mb-6 w-64"></div>
           <div className="h-96 bg-slate-800 rounded-xl"></div>
         </div>

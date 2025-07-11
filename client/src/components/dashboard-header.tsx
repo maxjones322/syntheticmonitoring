@@ -19,7 +19,7 @@ export default function DashboardHeader({ metrics, onExportReport }: DashboardHe
       return { 
         text: `${metrics.activeIncidents} Active Incident${metrics.activeIncidents > 1 ? 's' : ''}`, 
         color: "text-red-400", 
-        dotColor: "bg-red-500 animate-pulse" 
+        dotColor: "bg-red-500" 
       };
     }
     
@@ -27,14 +27,14 @@ export default function DashboardHeader({ metrics, onExportReport }: DashboardHe
       return { 
         text: "Performance Issues", 
         color: "text-amber-400", 
-        dotColor: "bg-amber-500 animate-pulse" 
+        dotColor: "bg-amber-500" 
       };
     }
     
     return { 
       text: "All Systems Operational", 
       color: "text-emerald-400", 
-      dotColor: "bg-emerald-500 animate-pulse" 
+      dotColor: "bg-emerald-500" 
     };
   };
 

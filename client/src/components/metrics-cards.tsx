@@ -12,7 +12,7 @@ export default function MetricsCards({ metrics, isLoading }: MetricsCardsProps) 
     return (
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} className="bg-slate-900 border-slate-700 animate-pulse">
+          <Card key={i} className="bg-slate-900 border-slate-700">
             <CardContent className="p-6">
               <div className="h-6 bg-slate-700 rounded mb-2"></div>
               <div className="h-8 bg-slate-700 rounded mb-4"></div>

@@ -26,7 +26,7 @@ export default function SiteCard({ site, viewMode, onViewScreenshot }: SiteCardP
         return {
           text: 'Failed',
           color: 'text-red-500',
-          dotColor: 'bg-red-500 animate-pulse',
+          dotColor: 'bg-red-500',
           borderColor: 'border-red-500/50',
           progressColor: 'bg-red-500'
         };
