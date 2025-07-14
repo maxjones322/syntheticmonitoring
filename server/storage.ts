@@ -397,6 +397,151 @@ export class MemStorage implements IStorage {
 
     return events;
   }
+
+  // Team management methods for MemStorage
+  async getTeams(): Promise<Team[]> {
+    return Array.from(this.teams.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async getTeamById(id: number): Promise<Team | undefined> {
+    return this.teams.get(id);
+  }
+
+  async createTeam(insertTeam: InsertTeam): Promise<Team> {
+    const id = this.currentTeamId++;
+    const team: Team = {
+      ...insertTeam,
+      id,
+      isActive: insertTeam.isActive ?? true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.teams.set(id, team);
+    return team;
+  }
+
+  async updateTeam(id: number, updates: Partial<InsertTeam>): Promise<Team> {
+    const existing = this.teams.get(id);
+    if (!existing) {
+      throw new Error("Team not found");
+    }
+    const updated: Team = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.teams.set(id, updated);
+    return updated;
+  }
+
+  async deleteTeam(id: number): Promise<void> {
+    // Remove associated memberships and alert rules
+    const memberships = Array.from(this.teamMemberships.values()).filter(m => m.teamId === id);
+    memberships.forEach(m => this.teamMemberships.delete(m.id));
+    
+    const rules = Array.from(this.alertRules.values()).filter(r => r.teamId === id);
+    rules.forEach(r => this.alertRules.delete(r.id));
+    
+    this.teams.delete(id);
+  }
+
+  async getTeamMemberships(teamId: number): Promise<TeamMembership[]> {
+    return Array.from(this.teamMemberships.values()).filter(m => m.teamId === teamId);
+  }
+
+  async createTeamMembership(insertMembership: InsertTeamMembership): Promise<TeamMembership> {
+    const id = this.currentMembershipId++;
+    const membership: TeamMembership = {
+      ...insertMembership,
+      id,
+      createdAt: new Date()
+    };
+    this.teamMemberships.set(id, membership);
+    return membership;
+  }
+
+  async deleteTeamMembership(id: number): Promise<void> {
+    this.teamMemberships.delete(id);
+  }
+
+  async getAlertRules(teamId?: number): Promise<AlertRule[]> {
+    const rules = Array.from(this.alertRules.values());
+    if (teamId) {
+      return rules.filter(r => r.teamId === teamId);
+    }
+    return rules;
+  }
+
+  async createAlertRule(insertRule: InsertAlertRule): Promise<AlertRule> {
+    const id = this.currentRuleId++;
+    const rule: AlertRule = {
+      ...insertRule,
+      id,
+      isActive: insertRule.isActive ?? true,
+      createdAt: new Date()
+    };
+    this.alertRules.set(id, rule);
+    return rule;
+  }
+
+  async updateAlertRule(id: number, updates: Partial<InsertAlertRule>): Promise<AlertRule> {
+    const existing = this.alertRules.get(id);
+    if (!existing) {
+      throw new Error("Alert rule not found");
+    }
+    const updated: AlertRule = { ...existing, ...updates };
+    this.alertRules.set(id, updated);
+    return updated;
+  }
+
+  async deleteAlertRule(id: number): Promise<void> {
+    this.alertRules.delete(id);
+  }
+
+  async getIncidents(limit = 50): Promise<Incident[]> {
+    return Array.from(this.incidents.values())
+      .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
+      .slice(0, limit);
+  }
+
+  async getIncidentById(id: number): Promise<Incident | undefined> {
+    return this.incidents.get(id);
+  }
+
+  async createIncident(insertIncident: InsertIncident): Promise<Incident> {
+    const id = this.currentIncidentId++;
+    const incident: Incident = {
+      ...insertIncident,
+      id,
+      startedAt: insertIncident.startedAt || new Date(),
+      duration: null,
+      impactedRuns: insertIncident.impactedRuns || 0,
+      assignedTo: null,
+      assignedTeamId: null,
+      resolution: null,
+      resolvedAt: null
+    };
+    this.incidents.set(id, incident);
+    return incident;
+  }
+
+  async updateIncident(id: number, updates: Partial<InsertIncident>): Promise<Incident> {
+    const existing = this.incidents.get(id);
+    if (!existing) {
+      throw new Error("Incident not found");
+    }
+    const updated: Incident = { ...existing, ...updates };
+    this.incidents.set(id, updated);
+    return updated;
+  }
+
+  async getActiveIncidents(): Promise<Incident[]> {
+    return Array.from(this.incidents.values()).filter(i => i.status === 'open');
+  }
+
+  async checkForNewIncidents(): Promise<void> {
+    // Placeholder for incident detection logic
+  }
 }
 
 // Database Storage Implementation

@@ -22,7 +22,7 @@ import type { Team, TeamMembership, AlertRule } from "@shared/schema";
 const teamFormSchema = z.object({
   name: z.string().min(1, "Team name is required"),
   description: z.string().optional(),
-  alertType: z.enum(["teams", "victorops", "ticket", "email"]),
+  alertType: z.enum(["teams", "victorops", "servicedesk", "webhook"]),
   webhookUrl: z.string().url("Valid webhook URL required").optional().or(z.literal("")),
   apiKey: z.string().optional(),
   channelId: z.string().optional(),
@@ -160,10 +160,10 @@ export default function Settings() {
         return { label: 'Microsoft Teams', color: 'bg-blue-500' };
       case 'victorops':
         return { label: 'VictorOps', color: 'bg-orange-500' };
-      case 'ticket':
-        return { label: 'Ticketing System', color: 'bg-green-500' };
-      case 'email':
-        return { label: 'Email', color: 'bg-purple-500' };
+      case 'servicedesk':
+        return { label: 'Service Desk Plus', color: 'bg-green-500' };
+      case 'webhook':
+        return { label: 'Generic Webhook', color: 'bg-purple-500' };
       default:
         return { label: 'Unknown', color: 'bg-gray-500' };
     }
@@ -175,10 +175,10 @@ export default function Settings() {
         return "Enter your Microsoft Teams webhook URL. Go to your Teams channel → Connectors → Incoming Webhook.";
       case 'victorops':
         return "Enter your VictorOps API key and routing key. Find these in your VictorOps Settings → API Keys.";
-      case 'ticket':
-        return "Enter your ticketing system API endpoint and authentication key.";
-      case 'email':
-        return "Enter comma-separated email addresses for alert notifications.";
+      case 'servicedesk':
+        return "Enter your Service Desk Plus API endpoint and API key for automatic ticket creation.";
+      case 'webhook':
+        return "Enter any webhook URL to receive JSON alert payloads when incidents occur.";
       default:
         return "";
     }
@@ -294,8 +294,8 @@ export default function Settings() {
                                   <SelectContent>
                                     <SelectItem value="teams">Microsoft Teams</SelectItem>
                                     <SelectItem value="victorops">VictorOps</SelectItem>
-                                    <SelectItem value="ticket">Ticketing System</SelectItem>
-                                    <SelectItem value="email">Email</SelectItem>
+                                    <SelectItem value="servicedesk">Service Desk Plus</SelectItem>
+                                    <SelectItem value="webhook">Generic Webhook</SelectItem>
                                   </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -311,7 +311,7 @@ export default function Settings() {
                             </div>
                           )}
 
-                          {(teamForm.watch("alertType") === "teams" || teamForm.watch("alertType") === "ticket") && (
+                          {(teamForm.watch("alertType") === "teams" || teamForm.watch("alertType") === "servicedesk" || teamForm.watch("alertType") === "webhook") && (
                             <FormField
                               control={teamForm.control}
                               name="webhookUrl"

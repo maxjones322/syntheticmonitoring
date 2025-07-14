@@ -58,7 +58,7 @@ export const teams = pgTable("teams", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description"),
-  alertType: text("alert_type", { enum: ["teams", "victorops", "ticket", "email"] }).notNull(),
+  alertType: text("alert_type", { enum: ["teams", "victorops", "servicedesk", "webhook"] }).notNull(),
   webhookUrl: text("webhook_url"),
   apiKey: text("api_key"),
   channelId: text("channel_id"),
