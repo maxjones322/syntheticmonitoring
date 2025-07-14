@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertIncidentSchema } from "@shared/schema";
+import { insertIncidentSchema, insertTeamSchema, insertTeamMembershipSchema, insertAlertRuleSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all sites with their latest journey runs
@@ -122,6 +122,141 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       await storage.checkForNewIncidents();
       res.json({ message: "Incident check completed" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Teams endpoints
+  app.get("/api/teams", async (req, res) => {
+    try {
+      const teams = await storage.getTeams();
+      res.json(teams);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/teams/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const team = await storage.getTeamById(id);
+      if (!team) {
+        return res.status(404).json({ message: "Team not found" });
+      }
+      res.json(team);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/teams", async (req, res) => {
+    try {
+      const result = insertTeamSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ message: "Invalid team data", errors: result.error.issues });
+      }
+      const team = await storage.createTeam(result.data);
+      res.status(201).json(team);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/teams/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const team = await storage.updateTeam(id, req.body);
+      res.json(team);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/teams/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteTeam(id);
+      res.status(204).send();
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Team Memberships endpoints
+  app.get("/api/teams/:teamId/members", async (req, res) => {
+    try {
+      const teamId = parseInt(req.params.teamId);
+      const memberships = await storage.getTeamMemberships(teamId);
+      res.json(memberships);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/teams/:teamId/members", async (req, res) => {
+    try {
+      const teamId = parseInt(req.params.teamId);
+      const result = insertTeamMembershipSchema.safeParse({ ...req.body, teamId });
+      if (!result.success) {
+        return res.status(400).json({ message: "Invalid membership data", errors: result.error.issues });
+      }
+      const membership = await storage.createTeamMembership(result.data);
+      res.status(201).json(membership);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/team-memberships/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteTeamMembership(id);
+      res.status(204).send();
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Alert Rules endpoints
+  app.get("/api/alert-rules", async (req, res) => {
+    try {
+      const teamId = req.query.teamId ? parseInt(req.query.teamId as string) : undefined;
+      const rules = await storage.getAlertRules(teamId);
+      res.json(rules);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/alert-rules", async (req, res) => {
+    try {
+      const result = insertAlertRuleSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ message: "Invalid alert rule data", errors: result.error.issues });
+      }
+      const rule = await storage.createAlertRule(result.data);
+      res.status(201).json(rule);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/alert-rules/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const rule = await storage.updateAlertRule(id, req.body);
+      res.json(rule);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/alert-rules/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteAlertRule(id);
+      res.status(204).send();
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

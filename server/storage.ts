@@ -5,17 +5,26 @@ import {
   journeyStages,
   dashboardMetrics,
   incidents,
+  teams,
+  teamMemberships,
+  alertRules,
   type Site, 
   type JourneyRun, 
   type JourneyStep,
   type JourneyStage,
   type DashboardMetrics,
   type Incident,
+  type Team,
+  type TeamMembership,
+  type AlertRule,
   type InsertSite, 
   type InsertJourneyRun, 
   type InsertJourneyStep,
   type InsertDashboardMetrics,
   type InsertIncident,
+  type InsertTeam,
+  type InsertTeamMembership,
+  type InsertAlertRule,
   type SiteWithLatestRun,
   type JourneyEvent
 } from "@shared/schema";
@@ -55,6 +64,24 @@ export interface IStorage {
   updateIncident(id: number, updates: Partial<InsertIncident>): Promise<Incident>;
   getActiveIncidents(): Promise<Incident[]>;
   checkForNewIncidents(): Promise<void>;
+
+  // Teams
+  getTeams(): Promise<Team[]>;
+  getTeamById(id: number): Promise<Team | undefined>;
+  createTeam(team: InsertTeam): Promise<Team>;
+  updateTeam(id: number, updates: Partial<InsertTeam>): Promise<Team>;
+  deleteTeam(id: number): Promise<void>;
+
+  // Team Memberships
+  getTeamMemberships(teamId: number): Promise<TeamMembership[]>;
+  createTeamMembership(membership: InsertTeamMembership): Promise<TeamMembership>;
+  deleteTeamMembership(id: number): Promise<void>;
+
+  // Alert Rules
+  getAlertRules(teamId?: number): Promise<AlertRule[]>;
+  createAlertRule(rule: InsertAlertRule): Promise<AlertRule>;
+  updateAlertRule(id: number, updates: Partial<InsertAlertRule>): Promise<AlertRule>;
+  deleteAlertRule(id: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -439,6 +466,73 @@ export class DatabaseStorage implements IStorage {
       }
     }
   }
+
+  // Teams implementation
+  async getTeams(): Promise<Team[]> {
+    return await db.select().from(teams).orderBy(teams.name);
+  }
+
+  async getTeamById(id: number): Promise<Team | undefined> {
+    const [team] = await db.select().from(teams).where(eq(teams.id, id));
+    return team || undefined;
+  }
+
+  async createTeam(insertTeam: InsertTeam): Promise<Team> {
+    const [team] = await db.insert(teams).values(insertTeam).returning();
+    return team;
+  }
+
+  async updateTeam(id: number, updates: Partial<InsertTeam>): Promise<Team> {
+    const [team] = await db.update(teams).set({
+      ...updates,
+      updatedAt: new Date()
+    }).where(eq(teams.id, id)).returning();
+    return team;
+  }
+
+  async deleteTeam(id: number): Promise<void> {
+    await db.delete(teamMemberships).where(eq(teamMemberships.teamId, id));
+    await db.delete(alertRules).where(eq(alertRules.teamId, id));
+    await db.delete(teams).where(eq(teams.id, id));
+  }
+
+  // Team Memberships implementation
+  async getTeamMemberships(teamId: number): Promise<TeamMembership[]> {
+    return await db.select().from(teamMemberships).where(eq(teamMemberships.teamId, teamId));
+  }
+
+  async createTeamMembership(insertMembership: InsertTeamMembership): Promise<TeamMembership> {
+    const [membership] = await db.insert(teamMemberships).values(insertMembership).returning();
+    return membership;
+  }
+
+  async deleteTeamMembership(id: number): Promise<void> {
+    await db.delete(teamMemberships).where(eq(teamMemberships.id, id));
+  }
+
+  // Alert Rules implementation
+  async getAlertRules(teamId?: number): Promise<AlertRule[]> {
+    const query = db.select().from(alertRules);
+    if (teamId) {
+      return await query.where(eq(alertRules.teamId, teamId));
+    }
+    return await query.orderBy(alertRules.id);
+  }
+
+  async createAlertRule(insertRule: InsertAlertRule): Promise<AlertRule> {
+    const [rule] = await db.insert(alertRules).values(insertRule).returning();
+    return rule;
+  }
+
+  async updateAlertRule(id: number, updates: Partial<InsertAlertRule>): Promise<AlertRule> {
+    const [rule] = await db.update(alertRules).set(updates).where(eq(alertRules.id, id)).returning();
+    return rule;
+  }
+
+  async deleteAlertRule(id: number): Promise<void> {
+    await db.delete(alertRules).where(eq(alertRules.id, id));
+  }
+
   async getSites(): Promise<Site[]> {
     return await db.select().from(sites).orderBy(sites.name);
   }
