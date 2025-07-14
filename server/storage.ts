@@ -684,4 +684,5 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Switch to MemStorage temporarily due to database connection issues
+export const storage = new MemStorage();
