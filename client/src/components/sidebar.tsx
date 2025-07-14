@@ -18,7 +18,7 @@ export default function Sidebar({ selectedSite, onSiteFilter }: SidebarProps) {
   const navigationItems = [
     { icon: BarChart3, label: "Dashboard", path: "/", active: location === "/" },
     { icon: History, label: "Journey History", path: "/journey-history", active: location === "/journey-history" },
-    { icon: AlertTriangle, label: "Incidents", path: "/incidents", active: false },
+    { icon: AlertTriangle, label: "Incidents", path: "/incidents", active: location === "/incidents" },
     { icon: Settings, label: "Settings", path: "/settings", active: false },
   ];
 

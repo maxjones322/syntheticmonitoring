@@ -4,15 +4,18 @@ import {
   journeySteps, 
   journeyStages,
   dashboardMetrics,
+  incidents,
   type Site, 
   type JourneyRun, 
   type JourneyStep,
   type JourneyStage,
   type DashboardMetrics,
+  type Incident,
   type InsertSite, 
   type InsertJourneyRun, 
   type InsertJourneyStep,
   type InsertDashboardMetrics,
+  type InsertIncident,
   type SiteWithLatestRun,
   type JourneyEvent
 } from "@shared/schema";
@@ -44,6 +47,14 @@ export interface IStorage {
 
   // Journey Events (for timeline)
   getJourneyEvents(limit?: number): Promise<JourneyEvent[]>;
+
+  // Incidents
+  getIncidents(limit?: number): Promise<Incident[]>;
+  getIncidentById(id: number): Promise<Incident | undefined>;
+  createIncident(incident: InsertIncident): Promise<Incident>;
+  updateIncident(id: number, updates: Partial<InsertIncident>): Promise<Incident>;
+  getActiveIncidents(): Promise<Incident[]>;
+  checkForNewIncidents(): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -347,6 +358,87 @@ export class MemStorage implements IStorage {
 
 // Database Storage Implementation
 export class DatabaseStorage implements IStorage {
+  async getIncidents(limit = 50): Promise<Incident[]> {
+    return await db
+      .select()
+      .from(incidents)
+      .orderBy(desc(incidents.startedAt))
+      .limit(limit);
+  }
+
+  async getIncidentById(id: number): Promise<Incident | undefined> {
+    const [incident] = await db.select().from(incidents).where(eq(incidents.id, id));
+    return incident || undefined;
+  }
+
+  async createIncident(insertIncident: InsertIncident): Promise<Incident> {
+    const [incident] = await db.insert(incidents).values(insertIncident).returning();
+    return incident;
+  }
+
+  async updateIncident(id: number, updates: Partial<InsertIncident>): Promise<Incident> {
+    const [incident] = await db.update(incidents).set(updates).where(eq(incidents.id, id)).returning();
+    return incident;
+  }
+
+  async getActiveIncidents(): Promise<Incident[]> {
+    return await db
+      .select()
+      .from(incidents)
+      .where(eq(incidents.status, 'open'));
+  }
+
+  async checkForNewIncidents(): Promise<void> {
+    // Get sites that have recent failures
+    const failedRuns = await db
+      .select({
+        siteId: journeyRuns.siteId,
+        siteName: sites.name,
+        startedAt: journeyRuns.startedAt,
+        failedStage: journeyRuns.failedStage,
+        errorMessage: journeyRuns.errorMessage
+      })
+      .from(journeyRuns)
+      .innerJoin(sites, eq(journeyRuns.siteId, sites.id))
+      .where(eq(journeyRuns.status, 'failed'))
+      .orderBy(desc(journeyRuns.startedAt))
+      .limit(10);
+
+    for (const failedRun of failedRuns) {
+      // Check if this site had any recent successful runs (indicating recovery)
+      const recentSuccessfulRun = await db
+        .select()
+        .from(journeyRuns)
+        .where(eq(journeyRuns.siteId, failedRun.siteId))
+        .where(eq(journeyRuns.status, 'success'))
+        .where(sql`${journeyRuns.startedAt} > ${failedRun.startedAt}`)
+        .limit(1);
+
+      // Check if there's already an open incident for this site
+      const existingIncident = await db
+        .select()
+        .from(incidents)
+        .where(eq(incidents.siteId, failedRun.siteId))
+        .where(eq(incidents.status, 'open'))
+        .limit(1);
+
+      // If no recent success and no existing open incident, create new incident
+      if (recentSuccessfulRun.length === 0 && existingIncident.length === 0) {
+        const severity = failedRun.failedStage === 'guest-checkout' || failedRun.failedStage === 'checkout-complete' 
+          ? 'critical' : 'high';
+
+        await this.createIncident({
+          siteId: failedRun.siteId,
+          title: `${failedRun.siteName} Journey Failure`,
+          description: `Customer journey failed at ${failedRun.failedStage?.replace('-', ' ') || 'unknown stage'}`,
+          severity,
+          affectedStage: failedRun.failedStage,
+          errorMessage: failedRun.errorMessage,
+          status: 'open'
+        });
+      }
+    }
+  }
   async getSites(): Promise<Site[]> {
     return await db.select().from(sites).orderBy(sites.name);
   }

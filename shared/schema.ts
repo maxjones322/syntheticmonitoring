@@ -54,21 +54,41 @@ export const dashboardMetrics = pgTable("dashboard_metrics", {
   lastUpdated: timestamp("last_updated").notNull(),
 });
 
+export const incidents = pgTable("incidents", {
+  id: serial("id").primaryKey(),
+  siteId: integer("site_id").references(() => sites.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  severity: text("severity", { enum: ["critical", "high", "medium", "low"] }).notNull(),
+  status: text("status", { enum: ["open", "investigating", "resolved"] }).notNull().default("open"),
+  affectedStage: text("affected_stage"),
+  errorMessage: text("error_message"),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  resolvedAt: timestamp("resolved_at"),
+  duration: integer("duration"), // in minutes
+  impactedRuns: integer("impacted_runs").default(0),
+  assignedTo: text("assigned_to"),
+  resolution: text("resolution")
+});
+
 export const insertSiteSchema = createInsertSchema(sites).omit({ id: true });
 export const insertJourneyRunSchema = createInsertSchema(journeyRuns).omit({ id: true });
 export const insertJourneyStepSchema = createInsertSchema(journeySteps).omit({ id: true });
 export const insertDashboardMetricsSchema = createInsertSchema(dashboardMetrics).omit({ id: true });
+export const insertIncidentSchema = createInsertSchema(incidents).omit({ id: true });
 
 export type Site = typeof sites.$inferSelect;
 export type JourneyRun = typeof journeyRuns.$inferSelect;
 export type JourneyStep = typeof journeySteps.$inferSelect;
 export type DashboardMetrics = typeof dashboardMetrics.$inferSelect;
 export type JourneyStage = typeof journeyStages.$inferSelect;
+export type Incident = typeof incidents.$inferSelect;
 
 export type InsertSite = z.infer<typeof insertSiteSchema>;
 export type InsertJourneyRun = z.infer<typeof insertJourneyRunSchema>;
 export type InsertJourneyStep = z.infer<typeof insertJourneyStepSchema>;
 export type InsertDashboardMetrics = z.infer<typeof insertDashboardMetricsSchema>;
+export type InsertIncident = z.infer<typeof insertIncidentSchema>;
 
 // Extended types for frontend
 export type SiteWithLatestRun = Site & {

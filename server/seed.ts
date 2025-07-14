@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { sites, journeyStages, journeyRuns, journeySteps, dashboardMetrics } from "@shared/schema";
+import { sites, journeyStages, journeyRuns, journeySteps, dashboardMetrics, incidents } from "@shared/schema";
 
 async function seedDatabase() {
   console.log("🌱 Seeding database...");
@@ -8,6 +8,7 @@ async function seedDatabase() {
     // Clear existing data
     await db.delete(journeySteps);
     await db.delete(journeyRuns);
+    await db.delete(incidents);
     await db.delete(dashboardMetrics);
     await db.delete(sites);
     await db.delete(journeyStages);
@@ -199,6 +200,63 @@ async function seedDatabase() {
       totalSites: siteRecords.length,
       lastUpdated: now
     });
+
+    // Seed some sample incidents
+    console.log("  🚨 Adding sample incidents...");
+    
+    // Create a resolved incident from yesterday
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    yesterday.setHours(14, 30, 0, 0);
+    
+    const resolvedIncident = await db.insert(incidents).values({
+      siteId: siteRecords[0].id, // LookFantastic
+      title: 'LookFantastic Checkout Process Failure',
+      description: 'Multiple customers reported inability to complete checkout process',
+      severity: 'high',
+      affectedStage: 'guest-checkout',
+      errorMessage: 'Payment gateway timeout error',
+      status: 'resolved',
+      startedAt: yesterday,
+      resolvedAt: new Date(yesterday.getTime() + 2.5 * 60 * 60 * 1000), // Resolved 2.5 hours later
+      duration: 150, // 2.5 hours in minutes
+      assignedTo: 'Sarah Mitchell',
+      resolution: 'Payment gateway configuration updated and performance optimized'
+    }).returning();
+
+    // Create an open incident from 30 minutes ago
+    const thirtyMinsAgo = new Date();
+    thirtyMinsAgo.setMinutes(thirtyMinsAgo.getMinutes() - 30);
+    
+    const openIncident = await db.insert(incidents).values({
+      siteId: siteRecords[1].id, // Myprotein
+      title: 'Myprotein Product Page Loading Issues',
+      description: 'Significant delays in product page loading affecting user experience',
+      severity: 'medium',
+      affectedStage: 'product-page',
+      errorMessage: 'Database connection timeout on product queries',
+      status: 'open',
+      startedAt: thirtyMinsAgo,
+      assignedTo: 'Tom Rodriguez'
+    }).returning();
+
+    // Create an investigating incident from 2 hours ago
+    const twoHoursAgo = new Date();
+    twoHoursAgo.setHours(twoHoursAgo.getHours() - 2);
+    
+    const investigatingIncident = await db.insert(incidents).values({
+      siteId: siteRecords[7].id, // Dermstore
+      title: 'Dermstore Search Functionality Degraded',
+      description: 'Search results showing inconsistent or incomplete product listings',
+      severity: 'medium',
+      affectedStage: 'homepage',
+      errorMessage: 'Elasticsearch indexing lag detected',
+      status: 'investigating',
+      startedAt: twoHoursAgo,
+      assignedTo: 'Alex Chen'
+    }).returning();
+
+    console.log(`  ✅ Created ${resolvedIncident.length + openIncident.length + investigatingIncident.length} sample incidents`);
 
     console.log("✅ Database seeded successfully!");
     

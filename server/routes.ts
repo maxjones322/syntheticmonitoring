@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertIncidentSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all sites with their latest journey runs
@@ -67,6 +68,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(steps);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch journey steps" });
+    }
+  });
+
+  // Incidents endpoints
+  app.get("/api/incidents", async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const incidents = await storage.getIncidents(limit);
+      res.json(incidents);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/incidents/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const incident = await storage.getIncidentById(id);
+      if (!incident) {
+        return res.status(404).json({ message: "Incident not found" });
+      }
+      res.json(incident);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/incidents", async (req, res) => {
+    try {
+      const result = insertIncidentSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ message: "Invalid incident data", errors: result.error.issues });
+      }
+      const incident = await storage.createIncident(result.data);
+      res.status(201).json(incident);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/incidents/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const incident = await storage.updateIncident(id, req.body);
+      res.json(incident);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/incidents/check", async (req, res) => {
+    try {
+      await storage.checkForNewIncidents();
+      res.json({ message: "Incident check completed" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   });
 
