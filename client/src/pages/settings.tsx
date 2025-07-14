@@ -286,19 +286,19 @@ export default function Settings() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Alert Integration</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                  <FormControl>
+                                <FormControl>
+                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <SelectTrigger>
                                       <SelectValue placeholder="Select integration type" />
                                     </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="teams">Microsoft Teams</SelectItem>
-                                    <SelectItem value="victorops">VictorOps</SelectItem>
-                                    <SelectItem value="servicedesk">Service Desk Plus</SelectItem>
-                                    <SelectItem value="webhook">Generic Webhook</SelectItem>
-                                  </SelectContent>
-                                </Select>
+                                    <SelectContent>
+                                      <SelectItem value="teams">Microsoft Teams</SelectItem>
+                                      <SelectItem value="victorops">VictorOps</SelectItem>
+                                      <SelectItem value="servicedesk">Service Desk Plus</SelectItem>
+                                      <SelectItem value="webhook">Generic Webhook</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </FormControl>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -540,17 +540,17 @@ export default function Settings() {
                                   render={({ field }) => (
                                     <FormItem>
                                       <FormLabel>Role</FormLabel>
-                                      <Select onValueChange={field.onChange} value={field.value}>
-                                        <FormControl>
+                                      <FormControl>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                                           <SelectTrigger>
                                             <SelectValue placeholder="Select role" />
                                           </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                          <SelectItem value="member">Member</SelectItem>
-                                          <SelectItem value="admin">Admin</SelectItem>
-                                        </SelectContent>
-                                      </Select>
+                                          <SelectContent>
+                                            <SelectItem value="member">Member</SelectItem>
+                                            <SelectItem value="admin">Admin</SelectItem>
+                                          </SelectContent>
+                                        </Select>
+                                      </FormControl>
                                       <FormMessage />
                                     </FormItem>
                                   )}
