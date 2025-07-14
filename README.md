@@ -19,10 +19,63 @@ A comprehensive synthetic monitoring dashboard for THG's ecommerce websites, now
 
 ## Installation
 
+### Quick Start (Development Server)
+
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
    cd monitoring-dashboard
+   ```
+
+2. **Set up database credentials**
+   ```bash
+   export PGHOST=your-database-host
+   export PGPORT=5432
+   export PGDATABASE=monitoring
+   export PGUSER=your-username
+   export PGPASSWORD=your-password
+   ```
+
+3. **Run the development server**
+   ```bash
+   chmod +x run-dev.sh
+   ./run-dev.sh
+   ```
+   
+   This will start the PHP server at `http://localhost:8000`
+
+### Full Apache Setup
+
+1. **Run the setup script**
+   ```bash
+   chmod +x setup.sh
+   sudo ./setup.sh
+   ```
+
+2. **Initialize the database**
+   ```bash
+   psql -h $PGHOST -U $PGUSER -d $PGDATABASE -f database/schema.sql
+   ```
+
+3. **Access the application**
+   Visit `http://thg-monitoring.local` in your browser
+
+### Docker Setup
+
+1. **Start with Docker Compose**
+   ```bash
+   docker-compose up -d
+   ```
+   
+   This includes both PHP/Apache and PostgreSQL containers.
+   Access at `http://localhost:8080`
+
+### Manual Installation
+
+1. **Install PHP and extensions**
+   ```bash
+   sudo apt update
+   sudo apt install php8.1 php8.1-cli php8.1-pgsql php8.1-mbstring
    ```
 
 2. **Install dependencies**
@@ -30,25 +83,17 @@ A comprehensive synthetic monitoring dashboard for THG's ecommerce websites, now
    composer install
    ```
 
-3. **Set up environment variables**
-   Create a `.env` file or set environment variables:
+3. **Set up environment variables and database**
    ```bash
-   PGHOST=your-database-host
-   PGPORT=5432
-   PGDATABASE=monitoring
-   PGUSER=your-username
-   PGPASSWORD=your-password
-   ```
-
-4. **Initialize the database**
-   ```bash
+   export PGHOST=your-database-host
+   # ... other variables
    psql -h $PGHOST -U $PGUSER -d $PGDATABASE -f database/schema.sql
    ```
 
-5. **Configure web server**
-   - Ensure mod_rewrite is enabled
-   - Point document root to the project directory
-   - The `.htaccess` file handles routing
+4. **Start PHP server**
+   ```bash
+   php -S localhost:8000
+   ```
 
 ## API Endpoints
 
