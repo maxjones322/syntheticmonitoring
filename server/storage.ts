@@ -90,20 +90,36 @@ export class MemStorage implements IStorage {
   private journeySteps: Map<number, JourneyStep>;
   private journeyStages: Map<number, JourneyStage>;
   private dashboardMetrics: DashboardMetrics | undefined;
+  private teams: Map<number, Team>;
+  private teamMemberships: Map<number, TeamMembership>;
+  private alertRules: Map<number, AlertRule>;
+  private incidents: Map<number, Incident>;
   private currentSiteId: number;
   private currentRunId: number;
   private currentStepId: number;
   private currentStageId: number;
+  private currentTeamId: number;
+  private currentMembershipId: number;
+  private currentRuleId: number;
+  private currentIncidentId: number;
 
   constructor() {
     this.sites = new Map();
     this.journeyRuns = new Map();
     this.journeySteps = new Map();
     this.journeyStages = new Map();
+    this.teams = new Map();
+    this.teamMemberships = new Map();
+    this.alertRules = new Map();
+    this.incidents = new Map();
     this.currentSiteId = 1;
     this.currentRunId = 1;
     this.currentStepId = 1;
     this.currentStageId = 1;
+    this.currentTeamId = 1;
+    this.currentMembershipId = 1;
+    this.currentRuleId = 1;
+    this.currentIncidentId = 1;
 
     this.initializeData();
   }
