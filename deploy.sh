@@ -14,10 +14,24 @@ if [ "$EUID" -ne 0 ]; then
     exit 1
 fi
 
+# Detect available PHP versions
+echo "Detecting PHP version..."
+if apt-cache search php8.2-fpm | grep -q php8.2-fpm; then
+    PHP_VERSION="8.2"
+elif apt-cache search php8.1-fpm | grep -q php8.1-fpm; then
+    PHP_VERSION="8.1"
+elif apt-cache search php8.0-fpm | grep -q php8.0-fpm; then
+    PHP_VERSION="8.0"
+else
+    PHP_VERSION="7.4"
+fi
+
+echo "Using PHP version: $PHP_VERSION"
+
 # Install required packages
 echo "Installing PHP and Nginx..."
 apt update
-apt install -y nginx php8.1-fpm php8.1-pgsql php8.1-mbstring php8.1-xml php8.1-curl postgresql-client
+apt install -y nginx php${PHP_VERSION}-fpm php${PHP_VERSION}-pgsql php${PHP_VERSION}-mbstring php${PHP_VERSION}-xml php${PHP_VERSION}-curl postgresql-client
 
 # Stop nginx temporarily
 systemctl stop nginx
@@ -46,7 +60,7 @@ server {
     # Handle PHP files
     location ~ \.php$ {
         include snippets/fastcgi-php.conf;
-        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
+        fastcgi_pass unix:/var/run/php/php${PHP_VERSION}-fpm.sock;
         fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;
         include fastcgi_params;
     }
@@ -88,9 +102,9 @@ if [ $? -ne 0 ]; then
 fi
 
 # Start services
-systemctl start php8.1-fpm
+systemctl start php${PHP_VERSION}-fpm
 systemctl start nginx
-systemctl enable php8.1-fpm
+systemctl enable php${PHP_VERSION}-fpm
 systemctl enable nginx
 
 # Display status
@@ -98,7 +112,7 @@ echo ""
 echo "Deployment complete!"
 echo ""
 echo "Services status:"
-systemctl status php8.1-fpm --no-pager -l
+systemctl status php${PHP_VERSION}-fpm --no-pager -l
 systemctl status nginx --no-pager -l
 echo ""
 echo "Your application should now be accessible via your server's IP address"
