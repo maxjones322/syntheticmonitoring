@@ -48,6 +48,29 @@ postgresql-setup --initdb 2>/dev/null || true
 
 echo "Step 3: Creating fresh configurations..."
 
+# Create mime.types file first
+tee /etc/nginx/mime.types > /dev/null <<EOF
+types {
+    text/html                             html htm shtml;
+    text/css                              css;
+    text/xml                              xml;
+    image/gif                             gif;
+    image/jpeg                            jpeg jpg;
+    image/png                             png;
+    image/svg+xml                         svg svgz;
+    image/x-icon                          ico;
+    application/javascript                js;
+    application/json                      json;
+    application/pdf                       pdf;
+    application/zip                       zip;
+    text/plain                            txt;
+    font/woff                             woff;
+    font/woff2                            woff2;
+    application/font-woff                 woff;
+    application/font-woff2                woff2;
+}
+EOF
+
 # Create nginx main configuration
 tee /etc/nginx/nginx.conf > /dev/null <<EOF
 user nginx;
