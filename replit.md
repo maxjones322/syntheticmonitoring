@@ -8,61 +8,42 @@ This is a full-stack web application that provides real-time monitoring of e-com
 
 Preferred communication style: Simple, everyday language.
 
-## Recent Changes (January 14, 2025)
+## Recent Changes (January 11, 2025)
 
-### Complete PHP Conversion
-- Converted entire application from TypeScript/Node.js to PHP
-- Rebuilt backend with native PHP and PostgreSQL integration
-- Created vanilla JavaScript frontend with React CDN and Tailwind CSS
-- Implemented proper routing with .htaccess and mod_rewrite
-- Maintained all original functionality including dashboard, settings, and incidents
+### Database Integration Completed
+- Added PostgreSQL database with Neon serverless integration
+- Implemented DatabaseStorage class replacing in-memory storage
+- Created comprehensive database schema with proper relations
+- Seeded database with 8 THG sites and realistic journey run data
+- All API endpoints now use persistent database storage
 
-### PHP Architecture Implementation
-- Single-file routing system in index.php
-- RESTful API endpoints for all data operations
-- PostgreSQL database integration with PDO
-- Session management for user state
-- Comprehensive security headers and input validation
+### Journey History Timeline
+- Created interactive 24-hour timeline with colored dots for each site
+- Green dots show successful runs with speed on hover
+- Orange dots show warning/slow runs with duration details
+- Red dots show failed runs with error messages
+- Proper navigation between Dashboard and Journey History tabs
 
-### Frontend Modernization
-- React components loaded via CDN for faster deployment
-- Tailwind CSS for responsive styling with proper dark theme
-- Real-time data fetching with automatic refresh
-- Modal dialogs and form handling
-- Progressive enhancement approach
-
-### Rocky Linux Deployment
-- Successfully deployed to Rocky Linux server with nginx and PHP-FPM
-- Fixed PostgreSQL authentication and database setup
-- Resolved dark theme styling issues
-- Created GitHub Actions workflow for automatic deployment
-- Set up continuous integration with git-based updates
-
-### Complete Node.js Removal (August 5, 2025)
-- Successfully removed all Node.js/TypeScript server components and dependencies
-- Converted Replit development environment to pure PHP architecture
-- Eliminated client/, server/, shared/, node_modules directories completely
-- Removed all TypeScript configuration files (tsconfig.json, vite.config.ts, etc.)
-- Created start.sh script to launch PHP built-in server on port 5000
-- Embedded React frontend directly in index.php for single-file deployment
-- Maintained all dashboard functionality with simplified architecture
-- PHP server successfully running with all API endpoints operational
-- Mock data system providing realistic monitoring data (94.2% success rate, 1247 runs, 3 incidents)
+### Circular Journey Progress
+- Replaced linear progress bars with connected circular indicators
+- Visual journey flow with connecting lines between stages
+- Active stage highlighting with blue ring animation
+- Color-coded status for each stage (green/orange/red)
 
 ## System Architecture
 
 ### Frontend Architecture
-- **Framework**: React 18 via CDN with Babel transpilation
-- **UI Library**: Custom components built with Tailwind CSS utility classes
-- **Styling**: Tailwind CSS with custom THG brand colors and responsive design
-- **State Management**: React hooks for local state and API data management
-- **Routing**: Client-side routing with History API and server-side fallbacks
+- **Framework**: React with TypeScript and Vite for fast development
+- **UI Library**: Comprehensive component library using Radix UI primitives with shadcn/ui styling
+- **Styling**: Tailwind CSS with custom THG brand colors and dark theme design
+- **State Management**: TanStack Query for server state management and caching
+- **Routing**: Wouter for lightweight client-side routing
 
 ### Backend Architecture
-- **Runtime**: PHP 8.0+ with Apache/Nginx web server
-- **Language**: PHP with modern features and best practices
-- **Database**: PostgreSQL with PDO for secure database operations
-- **Storage**: Direct database operations with prepared statements for security
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **Storage**: In-memory storage implementation with interface for future database integration
 
 ### Data Storage Solutions
 - **Database**: PostgreSQL with Neon Database serverless integration (ACTIVE)
