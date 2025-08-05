@@ -1,0 +1,33 @@
+name: Deploy THG Monitoring Dashboard
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup SSH
+      uses: webfactory/ssh-agent@v0.7.0
+      with:
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+    
+    - name: Deploy to Rocky Linux Server
+      run: |
+        ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} '
+          cd /var/www/syntheticmonitoring
+          git pull origin main
+          sudo systemctl reload nginx
+          sudo systemctl reload php-fpm
+        '
+    
+    - name: Verify Deployment
+      run: |
+        sleep 5
+        curl -f ${{ secrets.SERVER_URL }} || exit 1
