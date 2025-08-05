@@ -34,9 +34,12 @@ if [[ $EUID -ne 0 ]]; then
    exit 1
 fi
 
-# Update system
+# Update system with conflict resolution
 log_info "Updating system packages..."
-yum update -y
+yum update -y --allowerasing || {
+    log_warn "Standard update failed, trying with skip-broken..."
+    yum update -y --skip-broken
+}
 
 # Install EPEL repository
 log_info "Installing EPEL repository..."
