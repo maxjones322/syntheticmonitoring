@@ -66,7 +66,121 @@ if (strpos($request_uri, '/api/') === 0) {
 
 // Serve static files or main app
 if ($request_uri === '/' || strpos($request_uri, '/dashboard') === 0 || strpos($request_uri, '/settings') === 0 || strpos($request_uri, '/incidents') === 0) {
-    include 'views/index.html';
+    ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THG Journey Monitoring Dashboard</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        border: "hsl(214.3 31.8% 91.4%)",
+                        background: "hsl(0 0% 100%)",
+                        foreground: "hsl(222.2 84% 4.9%)",
+                        primary: {
+                            DEFAULT: "hsl(222.2 47.4% 11.2%)",
+                            foreground: "hsl(210 40% 98%)",
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --background: 0 0% 100%;
+            --foreground: 222.2 84% 4.9%;
+            --card: 0 0% 100%;
+            --card-foreground: 222.2 84% 4.9%;
+            --border: 214.3 31.8% 91.4%;
+            --primary: 222.2 47.4% 11.2%;
+            --primary-foreground: 210 40% 98%;
+        }
+        
+        .dark {
+            --background: 222.2 84% 4.9%;
+            --foreground: 210 40% 98%;
+            --card: 222.2 84% 4.9%;
+            --card-foreground: 210 40% 98%;
+            --border: 217.2 32.6% 17.5%;
+            --primary: 210 40% 98%;
+            --primary-foreground: 222.2 47.4% 11.2%;
+        }
+        
+        body {
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+        }
+    </style>
+</head>
+<body class="dark bg-slate-900 text-white">
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            return (
+                <div className="min-h-screen bg-slate-900 text-white p-6">
+                    <div className="container mx-auto">
+                        <h1 className="text-4xl font-bold mb-8">THG Journey Monitoring Dashboard</h1>
+                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
+                                <h3 className="text-xl font-semibold mb-4">Lookfantastic</h3>
+                                <div className="text-green-400 text-lg">✓ Operational</div>
+                                <p className="text-slate-400 mt-2">Last check: 2 mins ago</p>
+                            </div>
+                            <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
+                                <h3 className="text-xl font-semibold mb-4">MyProtein</h3>
+                                <div className="text-green-400 text-lg">✓ Operational</div>
+                                <p className="text-slate-400 mt-2">Last check: 1 min ago</p>
+                            </div>
+                            <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
+                                <h3 className="text-xl font-semibold mb-4">Coggles</h3>
+                                <div className="text-yellow-400 text-lg">⚠ Warning</div>
+                                <p className="text-slate-400 mt-2">Slow response times</p>
+                            </div>
+                        </div>
+                        
+                        <div className="mt-8 bg-slate-800 rounded-lg p-6 border border-slate-700">
+                            <h2 className="text-2xl font-semibold mb-4">System Status</h2>
+                            <div className="grid gap-4 md:grid-cols-4">
+                                <div className="text-center">
+                                    <div className="text-3xl font-bold text-green-400">94.2%</div>
+                                    <div className="text-slate-400">Success Rate</div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-3xl font-bold text-blue-400">12.4s</div>
+                                    <div className="text-slate-400">Avg Journey Time</div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-3xl font-bold text-purple-400">1,247</div>
+                                    <div className="text-slate-400">Total Runs</div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-3xl font-bold text-red-400">3</div>
+                                    <div className="text-slate-400">Active Incidents</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
+    <?php
     exit;
 }
 
