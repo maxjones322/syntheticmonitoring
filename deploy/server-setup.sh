@@ -145,28 +145,21 @@ chown monitoring:monitoring $APP_DIR
 chown monitoring:monitoring $BACKUP_DIR
 chown monitoring:monitoring $LOG_DIR
 
-# Create PostgreSQL database and user
-log_info "Setting up PostgreSQL database..."
+# Check if PostgreSQL database already exists
+log_info "Checking PostgreSQL database setup..."
 
-# First, set up postgres user authentication by temporarily allowing local connections
-PG_HBA_CONF="${PG_CONFIG_DIR}/pg_hba.conf"
-cp ${PG_HBA_CONF} ${PG_HBA_CONF}.backup
-
-# Temporarily allow local connections without password for setup
-sed -i 's/local   all             all                                     peer/local   all             all                                     trust/' ${PG_HBA_CONF}
-
-# Restart PostgreSQL to apply authentication changes
-systemctl restart postgresql-13
-
-# Create database and user
-sudo -u postgres psql << EOF
-CREATE DATABASE synthetic_monitoring;
-CREATE USER monitoring_user WITH PASSWORD 'MonitoringSecure2024!';
-ALTER USER monitoring_user CREATEDB;
-GRANT ALL PRIVILEGES ON DATABASE synthetic_monitoring TO monitoring_user;
-ALTER DATABASE synthetic_monitoring OWNER TO monitoring_user;
-\q
-EOF
+# Test if database already exists and is accessible
+if sudo -u monitoring psql 'postgresql://monitoring_user:MonitoringSecure2024!@localhost:5432/synthetic_monitoring' -c "SELECT 1;" &>/dev/null; then
+    log_info "Database already configured and accessible"
+else
+    log_warn "Database not accessible - may need manual setup"
+    log_info "Run this manually if needed:"
+    log_info "sudo su - postgres"
+    log_info "psql"
+    log_info "CREATE DATABASE synthetic_monitoring;"
+    log_info "CREATE USER monitoring_user WITH PASSWORD 'MonitoringSecure2024!';"
+    log_info "GRANT ALL PRIVILEGES ON DATABASE synthetic_monitoring TO monitoring_user;"
+fi
 
 # Configure PostgreSQL authentication
 log_info "Configuring PostgreSQL authentication..."
