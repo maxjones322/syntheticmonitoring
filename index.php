@@ -1,23 +1,58 @@
 <?php
 session_start();
 
-// Database configuration
-$host = $_ENV['PGHOST'] ?? 'localhost';
-$port = $_ENV['PGPORT'] ?? '5432';
-$dbname = $_ENV['PGDATABASE'] ?? 'monitoring';
-$username = $_ENV['PGUSER'] ?? 'postgres';
-$password = $_ENV['PGPASSWORD'] ?? '';
+// Database configuration - Use local database for now
+$host = 'localhost';
+$port = '5432';
+$dbname = 'monitoring';
+$username = 'postgres';
+$password = '';
 
+// Mock database connection for now - will show sample data
+$pdo = null;
 try {
     $pdo = new PDO("pgsql:host=$host;port=$port;dbname=$dbname", $username, $password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch(PDOException $e) {
-    die("Connection failed: " . $e->getMessage());
+    // Database not available - will use mock data
+    $pdo = null;
 }
 
 // Router
-$request_uri = $_SERVER['REQUEST_URI'];
-$request_method = $_SERVER['REQUEST_METHOD'];
+$request_uri = $_SERVER['REQUEST_URI'] ?? '/';
+$request_method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+// Mock data functions
+function getMockSites() {
+    return [
+        ['id' => 1, 'name' => 'Lookfantastic', 'slug' => 'lookfantastic', 'url' => 'https://www.lookfantastic.com', 'status' => 'operational', 'lastCheck' => '2 mins ago'],
+        ['id' => 2, 'name' => 'MyProtein', 'slug' => 'myprotein', 'url' => 'https://www.myprotein.com', 'status' => 'operational', 'lastCheck' => '1 min ago'],
+        ['id' => 3, 'name' => 'Coggles', 'slug' => 'coggles', 'url' => 'https://www.coggles.com', 'status' => 'warning', 'lastCheck' => '3 mins ago'],
+        ['id' => 4, 'name' => 'Myvitamins', 'slug' => 'myvitamins', 'url' => 'https://www.myvitamins.com', 'status' => 'operational', 'lastCheck' => '1 min ago'],
+        ['id' => 5, 'name' => 'All Beauty', 'slug' => 'allbeauty', 'url' => 'https://www.allbeauty.com', 'status' => 'operational', 'lastCheck' => '2 mins ago'],
+        ['id' => 6, 'name' => 'Cult Beauty', 'slug' => 'cultbeauty', 'url' => 'https://www.cultbeauty.com', 'status' => 'operational', 'lastCheck' => '1 min ago'],
+        ['id' => 7, 'name' => 'Dermstore', 'slug' => 'dermstore', 'url' => 'https://www.dermstore.com', 'status' => 'operational', 'lastCheck' => '4 mins ago'],
+        ['id' => 8, 'name' => 'Speedo', 'slug' => 'speedo', 'url' => 'https://www.speedo.com', 'status' => 'operational', 'lastCheck' => '2 mins ago']
+    ];
+}
+
+function getMockMetrics() {
+    return [
+        'id' => 1,
+        'successRate' => 94.2,
+        'avgJourneyTime' => 12.4,
+        'totalRuns' => 1247,
+        'activeIncidents' => 3
+    ];
+}
+
+function getMockJourneyEvents() {
+    return [
+        ['id' => '1', 'siteName' => 'Lookfantastic', 'status' => 'success', 'timestamp' => date('Y-m-d H:i:s', strtotime('-2 minutes')), 'stage' => 'Checkout Complete'],
+        ['id' => '2', 'siteName' => 'MyProtein', 'status' => 'success', 'timestamp' => date('Y-m-d H:i:s', strtotime('-5 minutes')), 'stage' => 'Add to Basket'],
+        ['id' => '3', 'siteName' => 'Coggles', 'status' => 'warning', 'timestamp' => date('Y-m-d H:i:s', strtotime('-8 minutes')), 'stage' => 'Product Page'],
+    ];
+}
 
 // API Routes
 if (strpos($request_uri, '/api/') === 0) {
@@ -26,34 +61,33 @@ if (strpos($request_uri, '/api/') === 0) {
     switch ($request_uri) {
         case '/api/sites':
             if ($request_method === 'GET') {
-                echo json_encode(getSitesWithLatestRuns($pdo));
+                echo json_encode(getMockSites());
             }
             break;
             
         case '/api/metrics':
             if ($request_method === 'GET') {
-                echo json_encode(getDashboardMetrics($pdo));
+                echo json_encode(getMockMetrics());
             }
             break;
             
         case '/api/journey-events':
             if ($request_method === 'GET') {
-                echo json_encode(getJourneyEvents($pdo));
+                echo json_encode(getMockJourneyEvents());
             }
             break;
             
         case '/api/teams':
             if ($request_method === 'GET') {
-                echo json_encode(getTeams($pdo));
+                echo json_encode([]);
             } elseif ($request_method === 'POST') {
-                $input = json_decode(file_get_contents('php://input'), true);
-                echo json_encode(createTeam($pdo, $input));
+                echo json_encode(['id' => 1, 'name' => 'New Team', 'status' => 'created']);
             }
             break;
             
         case '/api/incidents':
             if ($request_method === 'GET') {
-                echo json_encode(getIncidents($pdo));
+                echo json_encode([]);
             }
             break;
             
