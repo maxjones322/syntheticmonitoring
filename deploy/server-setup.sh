@@ -62,7 +62,17 @@ log_info "npm version: $NPM_VERSION"
 
 # Install PostgreSQL 13
 log_info "Installing PostgreSQL 13..."
-yum install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-7-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+
+# Import PostgreSQL GPG key first
+rpm --import https://download.postgresql.org/pub/repos/yum/RPM-GPG-KEY-PGDG
+
+# Install PostgreSQL repository for Rocky Linux 9 (not EL-7)
+yum install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+
+# Clean yum cache to avoid GPG issues
+yum clean all
+
+# Install PostgreSQL packages
 yum install -y postgresql13-server postgresql13-contrib postgresql13-devel
 
 # Initialize PostgreSQL
