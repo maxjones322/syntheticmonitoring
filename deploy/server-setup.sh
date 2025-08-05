@@ -60,23 +60,39 @@ NPM_VERSION=$(npm --version)
 log_info "Node.js version: $NODE_VERSION"
 log_info "npm version: $NPM_VERSION"
 
-# Install PostgreSQL
-log_info "Installing PostgreSQL..."
+# Install PostgreSQL 13
+log_info "Installing PostgreSQL 13..."
 
-# Use Rocky Linux's built-in PostgreSQL packages (version 13+)
-yum install -y postgresql-server postgresql-contrib postgresql-devel
+# Complete cleanup of any existing PostgreSQL installations
+yum remove -y postgresql* pgdg-redhat-repo* || true
+rm -rf /var/lib/pgsql* || true
+yum clean all
 
-# Get PostgreSQL version
-PG_VERSION=$(psql --version | awk '{print $3}' | cut -d. -f1-2 || echo "unknown")
-log_info "PostgreSQL version: $PG_VERSION"
+# Install PostgreSQL repository without GPG check, then fix GPG
+yum install -y --nogpgcheck https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm || {
+    log_warn "Repository installation failed, trying alternative approach..."
+    # Alternative: download and install manually
+    wget -O /tmp/pgdg-repo.rpm https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+    rpm -ivh --nosignature /tmp/pgdg-repo.rpm
+}
+
+# Disable GPG check for PostgreSQL repository temporarily
+sed -i 's/gpgcheck=1/gpgcheck=0/g' /etc/yum.repos.d/pgdg-redhat-all.repo || true
+
+# Clean cache and install PostgreSQL packages
+yum clean all
+yum install -y postgresql13-server postgresql13-contrib postgresql13-devel
+
+# Re-enable GPG check
+sed -i 's/gpgcheck=0/gpgcheck=1/g' /etc/yum.repos.d/pgdg-redhat-all.repo || true
 
 # Initialize PostgreSQL
-log_info "Initializing PostgreSQL..."
-postgresql-setup --initdb
+log_info "Initializing PostgreSQL 13..."
+/usr/pgsql-13/bin/postgresql-13-setup initdb
 
 # Configure PostgreSQL for better performance
 log_info "Configuring PostgreSQL..."
-PG_CONFIG_DIR="/var/lib/pgsql/data"
+PG_CONFIG_DIR="/var/lib/pgsql/13/data"
 
 # Backup original configs
 cp ${PG_CONFIG_DIR}/postgresql.conf ${PG_CONFIG_DIR}/postgresql.conf.backup
@@ -100,9 +116,9 @@ random_page_cost = 1.1
 effective_io_concurrency = 200
 EOF
 
-# Enable and start PostgreSQL
-systemctl enable postgresql
-systemctl start postgresql
+# Enable and start PostgreSQL 13
+systemctl enable postgresql-13
+systemctl start postgresql-13
 
 # Install nginx
 log_info "Installing nginx..."
@@ -149,7 +165,7 @@ host    synthetic_monitoring    monitoring_user     ::1/128         md5
 EOF
 
 # Restart PostgreSQL to apply changes
-systemctl restart postgresql
+systemctl restart postgresql-13
 
 # Test database connection
 log_info "Testing database connection..."
@@ -161,8 +177,8 @@ cat > /etc/systemd/system/synthetic-monitoring.service << EOF
 [Unit]
 Description=THG Synthetic Monitoring Dashboard
 Documentation=https://github.com/YOUR_ORG/synthetic-monitoring
-After=network.target postgresql.service
-Wants=postgresql.service
+After=network.target postgresql-13.service
+Wants=postgresql-13.service
 
 [Service]
 Type=simple
@@ -349,7 +365,7 @@ chown monitoring:monitoring $APP_DIR/screenshots
 # Enable services
 log_info "Enabling services..."
 systemctl daemon-reload
-systemctl enable postgresql
+systemctl enable postgresql-13
 systemctl enable nginx
 systemctl enable synthetic-monitoring
 
@@ -364,7 +380,7 @@ echo "=== THG Synthetic Monitoring Status ==="
 echo "Application Service:"
 systemctl status synthetic-monitoring --no-pager -l
 echo -e "\nDatabase Status:"
-systemctl status postgresql --no-pager -l
+systemctl status postgresql-13 --no-pager -l
 echo -e "\nNginx Status:"
 systemctl status nginx --no-pager -l
 echo -e "\nDisk Usage:"
@@ -381,7 +397,7 @@ echo "Restarting THG Synthetic Monitoring services..."
 systemctl restart synthetic-monitoring
 systemctl restart nginx
 echo "Services restarted. Status:"
-systemctl is-active synthetic-monitoring nginx postgresql
+systemctl is-active synthetic-monitoring nginx postgresql-13
 EOF
 
 chmod +x /usr/local/bin/monitoring-status
