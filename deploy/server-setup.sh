@@ -79,6 +79,9 @@ yum install -y --nogpgcheck https://download.postgresql.org/pub/repos/yum/reporp
 # Disable GPG check for PostgreSQL repository temporarily
 sed -i 's/gpgcheck=1/gpgcheck=0/g' /etc/yum.repos.d/pgdg-redhat-all.repo || true
 
+# Install required dependencies first
+yum install -y perl-IPC-Run perl-DBD-Pg
+
 # Clean cache and install PostgreSQL packages
 yum clean all
 yum install -y postgresql13-server postgresql13-contrib postgresql13-devel
