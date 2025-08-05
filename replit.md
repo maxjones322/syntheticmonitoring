@@ -26,10 +26,17 @@ Preferred communication style: Simple, everyday language.
 
 ### Frontend Modernization
 - React components loaded via CDN for faster deployment
-- Tailwind CSS for responsive styling
+- Tailwind CSS for responsive styling with proper dark theme
 - Real-time data fetching with automatic refresh
 - Modal dialogs and form handling
 - Progressive enhancement approach
+
+### Rocky Linux Deployment
+- Successfully deployed to Rocky Linux server with nginx and PHP-FPM
+- Fixed PostgreSQL authentication and database setup
+- Resolved dark theme styling issues
+- Created GitHub Actions workflow for automatic deployment
+- Set up continuous integration with git-based updates
 
 ## System Architecture
 
