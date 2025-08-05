@@ -10,7 +10,7 @@ interface JourneyTimelineProps {
 }
 
 export default function JourneyTimeline({ selectedSite }: JourneyTimelineProps) {
-  const { data: events, isLoading } = useQuery({
+  const { data: events, isLoading } = useQuery<JourneyEvent[]>({
     queryKey: ['/api/journey-events'],
     refetchInterval: 30000, // Auto-refresh every 30 seconds
   });

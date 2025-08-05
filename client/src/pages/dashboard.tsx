@@ -8,7 +8,7 @@ import PerformanceBreakdown from "@/components/performance-breakdown";
 import ScreenshotModal from "@/components/screenshot-modal";
 import { RotateCw, Grid3X3, List } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { SiteWithLatestRun } from "@shared/schema";
+import type { SiteWithLatestRun, DashboardMetrics } from "@shared/schema";
 
 export default function Dashboard() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -25,12 +25,12 @@ export default function Dashboard() {
     timestamp: ''
   });
 
-  const { data: sites, isLoading: sitesLoading, refetch: refetchSites } = useQuery({
+  const { data: sites, isLoading: sitesLoading, refetch: refetchSites } = useQuery<SiteWithLatestRun[]>({
     queryKey: ['/api/sites'],
     refetchInterval: 60000, // Auto-refresh every minute
   });
 
-  const { data: metrics, isLoading: metricsLoading } = useQuery({
+  const { data: metrics, isLoading: metricsLoading } = useQuery<DashboardMetrics>({
     queryKey: ['/api/metrics'],
     refetchInterval: 30000, // Auto-refresh every 30 seconds
   });

@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import DashboardHeader from "@/components/dashboard-header";
 import Sidebar from "@/components/sidebar";
 import { useQuery } from "@tanstack/react-query";
+import type { DashboardMetrics } from "@shared/schema";
 
 interface LayoutProps {
   children: ReactNode;
@@ -16,7 +17,7 @@ export default function Layout({
   onSiteFilter = () => {}, 
   showSiteFilter = false 
 }: LayoutProps) {
-  const { data: metrics } = useQuery({
+  const { data: metrics } = useQuery<DashboardMetrics>({
     queryKey: ['/api/metrics'],
     refetchInterval: 30000,
   });
