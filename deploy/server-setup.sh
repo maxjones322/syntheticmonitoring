@@ -147,6 +147,18 @@ chown monitoring:monitoring $LOG_DIR
 
 # Create PostgreSQL database and user
 log_info "Setting up PostgreSQL database..."
+
+# First, set up postgres user authentication by temporarily allowing local connections
+PG_HBA_CONF="${PG_CONFIG_DIR}/pg_hba.conf"
+cp ${PG_HBA_CONF} ${PG_HBA_CONF}.backup
+
+# Temporarily allow local connections without password for setup
+sed -i 's/local   all             all                                     peer/local   all             all                                     trust/' ${PG_HBA_CONF}
+
+# Restart PostgreSQL to apply authentication changes
+systemctl restart postgresql-13
+
+# Create database and user
 sudo -u postgres psql << EOF
 CREATE DATABASE synthetic_monitoring;
 CREATE USER monitoring_user WITH PASSWORD 'MonitoringSecure2024!';
