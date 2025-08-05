@@ -65,10 +65,8 @@ A real-time synthetic monitoring dashboard for THG's ecommerce journey testing, 
 - **SSL**: Optional Let's Encrypt integration
 
 ### Deployment Scripts Created
-- `deploy/rocky7-install.sh`: Complete system setup script
-- `deploy/app-deploy.sh`: Application deployment and updates
-- `deploy/ssl-setup.sh`: SSL/TLS configuration with Let's Encrypt
-- `deploy/quick-install.sh`: One-command installation starter
+- `deploy/server-setup.sh`: Complete server requirements and configuration (single file)
+- `deploy/ssl-setup.sh`: SSL/TLS configuration with Let's Encrypt  
 - `deploy/README.md`: Comprehensive deployment documentation
 
 ## Recent Changes
@@ -93,6 +91,7 @@ A real-time synthetic monitoring dashboard for THG's ecommerce journey testing, 
 - Needs production-ready deployment for Rocky Linux 7 environment
 - Values detailed documentation and troubleshooting guides
 - Requires secure configuration with proper user privileges
+- Prefers single-file server setup (no separate app deployment script - will use git directly)
 
 ## Next Steps
 1. Customize deployment scripts with actual repository URL
